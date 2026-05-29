@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>🤖 ChatGPT المتطور - صور + واجبات</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: linear-gradient(145deg, #1a2a3a, #0f1a24);
+            font-family: 'Segoe UI', 'Tajawal', Tahoma, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+        .app-container {
+            max-width: 1400px;
+            width: 100%;
+            background: rgba(0,0,0,0.55);
+            backdrop-filter: blur(12px);
+            border-radius: 48px;
+            overflow: hidden;
+            box-shadow: 0 20px 35px rgba(0,0,0,0.4);
+            border: 1px solid #ffaa66;
+        }
+        .header {
+            background: rgba(0,0,0,0.6);
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            border-bottom: 1px solid #ffaa55;
+        }
+        .logo h1 {
+            color: #ffdd99;
+            font-size: 1.4rem;
+        }
+        .logo p {
+            color: #aaccee;
+            font-size: 0.7rem;
+        }
+        button {
+            background: #e67e22;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 40px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.1s;
+            font-family: inherit;
+        }
+        button:active {
+            transform: scale(0.96);
+        }
+        .main-panels {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            padding: 20px;
+        }
+        .chat-panel {
+            flex: 2;
+            min-width: 300px;
+            background: rgba(0,0,0,0.4);
+            border-radius: 40px;
+            display: flex;
+            flex-direction: column;
+            height: 65vh;
+        }
+        .tools-panel {
+            flex: 1;
+            min-width: 280px;
+            background: rgba(0,0,0,0.4);
+            border-radius: 40px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .message {
+            display: flex;
+            flex-direction: column;
+            max-width: 85%;
+        }
+        .user-message {
+            align-self: flex-end;
+        }
+        .bot-message {
+            align-self: flex-start;
+        }
+        .bubble {
+            padding: 10px 16px;
+            border-radius: 24px;
+            line-height: 1.4;
+            word-wrap: break-word;
+        }
+        .user-message .bubble {
+            background: #e94560;
+            color: white;
+            border-radius: 24px 24px 5px 24px;
+        }
+        .bot-message .bubble {
+            background: #1e3a5f;
+            color: #eef4ff;
+            border-radius: 24px 24px 24px 5px;
+        }
+        .input-area {
+            background: rgba(0,0,0,0.5);
+            border-radius: 60px;
+            padding: 12px;
+            margin: 15px;
+            display: flex;
+            gap: 10px;
+        }
+        .input-area textarea {
+            flex: 1;
+            background: #1e2e3a;
+            border: none;
+            border-radius: 40px;
+            padding: 10px 18px;
+            color: white;
+            font-family: inherit;
+            resize: none;
+            font-size: 0.95rem;
+        }
+        .tool-card {
+            background: #1e2e3a;
+            border-radius: 30px;
+            padding: 15px;
+        }
+        .tool-card h3 {
+            color: #ffdd99;
+            margin-bottom: 12px;
+            font-size: 1.1rem;
+        }
+        .tool-card input, .tool-card textarea {
+            width: 100%;
+            padding: 8px;
+            margin: 8px 0;
+            border-radius: 30px;
+            border: none;
+            background: #2a3a4a;
+            color: white;
+            font-family: inherit;
+        }
+        .tool-card button {
+            width: 100%;
+            margin-top: 8px;
+        }
+        .image-preview {
+            margin-top: 10px;
+            text-align: center;
+        }
+        .image-preview img {
+            max-width: 100%;
+            border-radius: 20px;
+            max-height: 150px;
+        }
+        .loading {
+            text-align: center;
+            color: #88ffaa;
+            padding: 10px;
+        }
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #88aacc;
+            padding: 15px;
+            border-top: 1px solid #ffaa5544;
+        }
+        @media (max-width: 850px) {
+            .main-panels { flex-direction: column; }
+            .chat-panel { height: 50vh; }
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="header">
+        <div class="logo">
+            <h1>🤖 ChatGPT المتطور</h1>
+            <p>دردشة ذكية + إنشاء صور + تعديل + حل واجبات</p>
+        </div>
+    </div>
+
+    <div class="main-panels">
+        <!-- لوحة الدردشة -->
+        <div class="chat-panel">
+            <div class="chat-messages" id="chatMessages">
+                <div class="message bot-message">
+                    <div class="bubble">👋 مرحباً! أنا مساعدك الذكي. اطرح سؤالاً، حل واجبات، أو اطلب إنشاء صورة. 🚀</div>
+                </div>
+            </div>
+            <div class="input-area">
+                <textarea id="userInput" rows="1" placeholder="اكتب رسالتك هنا... (اسأل أي شيء)"></textarea>
+                <button id="sendBtn">📨 إرسال</button>
+            </div>
+        </div>
+
+        <!-- لوحة الأدوات المتقدمة -->
+        <div class="tools-panel">
+            <div class="tool-card">
+                <h3>🎨 إنشاء صورة (DALL-E 3)</h3>
+                <textarea id="imagePrompt" rows="2" placeholder="وصف الصورة..."></textarea>
+                <button id="generateImageBtn">✨ أنشئ صورة</button>
+                <div id="imageResult" class="image-preview"></div>
+            </div>
+
+            <div class="tool-card">
+                <h3>✏️ تعديل صورة (رفع + وصف)</h3>
+                <input type="file" id="editImageInput" accept="image/png, image/jpeg">
+                <textarea id="editPrompt" rows="2" placeholder="مثلاً: اجعل القطة ترتدي قبعة"></textarea>
+                <button id="editImageBtn">🖌️ تعديل</button>
+                <div id="editResult" class="image-preview"></div>
+            </div>
+
+            <div class="tool-card">
+                <h3>📚 حل واجبات بسرعة</h3>
+                <button id="solveMathBtn">🧮 مسألة رياضية</button>
+                <button id="solveCodeBtn">💻 كود برمجي</button>
+                <button id="solveEssayBtn">📝 مقال أو تلخيص</button>
+                <div style="font-size:0.7rem; color:#aaa; margin-top:8px;">اضغط الزر ثم اكتب السؤال في الدردشة</div>
+            </div>
+        </div>
+    </div>
+    <footer>🔐 المفتاح مدمج بالفعل – لا حاجة لإدخاله. استمتع!</footer>
+</div>
+
+<script>
+    // -------------------- الدردشة --------------------
+    const chatMessages = document.getElementById('chatMessages');
+    const userInput = document.getElementById('userInput');
+    const sendBtn = document.getElementById('sendBtn');
+    let conversation = [];
+
+    function addMessage(role, content) {
+        const msgDiv = document.createElement('div');
+        msgDiv.className = `message ${role === 'user' ? 'user-message' : 'bot-message'}`;
+        const bubble = document.createElement('div');
+        bubble.className = 'bubble';
+        bubble.innerText = content;
+        msgDiv.appendChild(bubble);
+        chatMessages.appendChild(msgDiv);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+        conversation.push({ role, content });
+    }
+
+    async function sendToChatGPT(message) {
+        addMessage('user', message);
+        userInput.value = '';
+        const tempDiv = document.createElement('div');
+        tempDiv.className = 'message bot-message';
+        tempDiv.innerHTML = '<div class="bubble">🤔 جاري التفكير...</div>';
+        chatMessages.appendChild(tempDiv);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+
+        const messagesToSend = conversation.map(m => ({ role: m.role, content: m.content }));
+        try {
+            const response = await fetch('/api/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ messages: messagesToSend })
+            });
+            const data = await response.json();
+            tempDiv.remove();
+            if (data.error) throw new Error(data.error);
+            addMessage('assistant', data.reply);
+        } catch (err) {
+            tempDiv.remove();
+            addMessage('assistant', `❌ خطأ: ${err.message}`);
+        }
+    }
+
+    sendBtn.addEventListener('click', () => {
+        const msg = userInput.value.trim();
+        if (!msg) return;
+        sendToChatGPT(msg);
+    });
+    userInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            sendBtn.click();
+        }
+    });
+
+    // -------------------- إنشاء الصور --------------------
+    const imagePrompt = document.getElementById('imagePrompt');
+    const generateBtn = document.getElementById('generateImageBtn');
+    const imageResult = document.getElementById('imageResult');
+
+    generateBtn.addEventListener('click', async () => {
+        const prompt = imagePrompt.value.trim();
+        if (!prompt) { alert('اكتب وصف الصورة'); return; }
+        imageResult.innerHTML = '<div class="loading">⏳ جاري إنشاء الصورة...</div>';
+        try {
+            const res = await fetch('/api/generate-image', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ prompt })
+            });
+            const data = await res.json();
+            if (data.error) throw new Error(data.error);
+            imageResult.innerHTML = `<img src="${data.url}" alt="صورة م-generated" style="max-width:100%; border-radius:20px;">`;
+        } catch (err) {
+            imageResult.innerHTML = `<div style="color:#ffaaaa;">❌ فشل: ${err.message}</div>";
+        }
+    });
+
+    // -------------------- تعديل الصورة --------------------
+    const editImageInput = document.getElementById('editImageInput');
+    const editPrompt = document.getElementById('editPrompt');
+    const editBtn = document.getElementById('editImageBtn');
+    const editResult = document.getElementById('editResult');
+
+    editBtn.addEventListener('click', async () => {
+        if (!editImageInput.files[0]) { alert('اختر صورة أولاً'); return; }
+        const prompt = editPrompt.value.trim();
+        if (!prompt) { alert('أدخل وصف التعديل'); return; }
+
+        const formData = new FormData();
+        formData.append('image', editImageInput.files[0]);
+        formData.append('prompt', prompt);
+
+        editResult.innerHTML = '<div class="loading">⏳ جاري تعديل الصورة...</div>';
+        try {
+            const res = await fetch('/api/edit-image', {
+                method: 'POST',
+                body: formData
+            });
+            const data = await res.json();
+            if (data.error) throw new Error(data.error);
+            editResult.innerHTML = `<img src="${data.url}" alt="صورة معدلة" style="max-width:100%; border-radius:20px;">`;
+        } catch (err) {
+            editResult.innerHTML = `<div style="color:#ffaaaa;">❌ فشل التعديل: ${err.message}</div>";
+        }
+    });
+
+    // -------------------- حل الواجبات --------------------
+    document.getElementById('solveMathBtn').addEventListener('click', () => {
+        userInput.value = 'أحتاج حل مسألة رياضية: ';
+        userInput.focus();
+    });
+    document.getElementById('solveCodeBtn').addEventListener('click', () => {
+        userInput.value = 'أكتب لي كود برمجي لـ: ';
+        userInput.focus();
+    });
+    document.getElementById('solveEssayBtn').addEventListener('click', () => {
+        userInput.value = 'اكتب لي مقالاً عن: ';
+        userInput.focus();
+    });
+</script>
+</body>
+</html>
